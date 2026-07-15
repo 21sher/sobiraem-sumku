@@ -379,8 +379,28 @@
     border:1px solid #cfe0f5;
     border-radius:7px;
     padding:4px 8px;
-    width:100%;
+    flex:1;
+    min-width:0;
     background:#fff;
+  }
+
+  .inline-confirm-btn, .inline-cancel-btn{
+    flex-shrink:0;
+    border:none;
+    border-radius:7px;
+    width:28px;
+    height:28px;
+    font-size:15px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .inline-confirm-btn{
+    background:#2f8f5f;
+    color:#fff;
+  }
+  .inline-cancel-btn{
+    background:#eef1f5;
+    color:#93a3b8;
   }
 
   .add-item-row{
@@ -885,16 +905,32 @@ function render(){
       const currentName = wrapper.querySelector("[data-text-part]").textContent.trim();
       wrapper.innerHTML = `
         <input class="item-name-input" data-name-input="${key}" value="${currentName.replace(/"/g,'&quot;')}">
+        <button class="inline-confirm-btn" data-confirm-name="${key}" title="Сохранить">✓</button>
+        <button class="inline-cancel-btn" data-cancel-name title="Отмена">✕</button>
       `;
       const input = wrapper.querySelector("input");
       input.focus();
       input.select();
       input.addEventListener("click", (ev) => ev.stopPropagation());
-      input.addEventListener("keydown", (ev) => { if(ev.key === "Enter"){ input.blur(); } });
-      input.addEventListener("blur", () => {
+      input.addEventListener("keydown", (ev) => {
+        ev.stopPropagation();
+        if(ev.key === "Enter"){
+          ev.preventDefault();
+          const val = input.value.trim();
+          if(val){ itemNames[key] = val; }
+          scheduleSave();
+          render();
+        }
+      });
+      wrapper.querySelector("[data-confirm-name]").addEventListener("click", (ev) => {
+        ev.stopPropagation();
         const val = input.value.trim();
         if(val){ itemNames[key] = val; }
         scheduleSave();
+        render();
+      });
+      wrapper.querySelector("[data-cancel-name]").addEventListener("click", (ev) => {
+        ev.stopPropagation();
         render();
       });
     });
