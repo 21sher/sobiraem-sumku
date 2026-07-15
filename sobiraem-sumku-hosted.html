@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Собираем сумку 🐣</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --bg:#eef4fa;
+    --ink:#28374a;
+    --line:#dce7f2;
+    --muted:#8ea0b5;
+    --shadow: 0 4px 16px rgba(35,70,110,0.10);
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    font-family:'Nunito',sans-serif;
+    color:var(--ink);
+    padding-bottom:80px;
+  }
+
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--bg);
+    padding:20px 20px 12px;
+    border-bottom:1px solid var(--line);
+  }
+
+  .title-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .chick{
+    font-size:42px;
+    display:inline-block;
+    animation: bob 2.4s ease-in-out infinite;
+  }
+
+  @keyframes bob{
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-4px) rotate(3deg); }
+  }
+
+  h1{
+    font-family:'Fredoka',sans-serif;
+    font-size:30px;
+    font-weight:600;
+    margin:0;
+    letter-spacing:-0.3px;
+    color:var(--ink);
+  }
+
+  .subtitle{
+    font-size:16px;
+    color:#5f7189;
+    margin-top:5px;
+    font-weight:600;
+  }
+
+  .progress-wrap{
+    margin-top:14px;
+  }
+
+  .progress-track{
+    height:10px;
+    background:#dfeaf5;
+    border-radius:20px;
+    overflow:hidden;
+  }
+
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, #2f6fe0, #22b8d9);
+    border-radius:20px;
+    width:0%;
+    transition:width .35s ease;
+  }
+
+  .progress-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    color:#7488a0;
+    margin-top:6px;
+    font-weight:600;
+  }
+
+  .reset-btn{
+    background:none;
+    border:1px solid var(--line);
+    color:#7488a0;
+    font-family:'Nunito',sans-serif;
+    font-size:12.5px;
+    font-weight:700;
+    padding:5px 12px;
+    border-radius:20px;
+    cursor:pointer;
+    transition: all .15s;
+  }
+  .reset-btn:hover{ background:#e2edf7; }
+
+  .status-bar{
+    text-align:center;
+    font-size:11.5px;
+    color:#7488a0;
+    padding:10px 20px 2px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  .status-dot{
+    width:7px; height:7px; border-radius:50%;
+    background:#c3d2e2; flex-shrink:0;
+  }
+  .status-dot.online{ background:#2fb15f; }
+  .status-dot.syncing{ background:#f0b53a; }
+
+  main{
+    padding:16px 16px 8px;
+    max-width:560px;
+    margin:0 auto;
+  }
+
+  .loading{
+    text-align:center;
+    padding:40px 20px;
+    color:#8ea0b5;
+    font-size:14px;
+  }
+
+  .category{
+    border-radius:20px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    background: var(--accent-bg);
+  }
+
+  .category-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:16px 18px;
+    cursor:pointer;
+    user-select:none;
+  }
+
+  .cat-icon{
+    font-size:27px;
+    width:44px;
+    height:44px;
+    border-radius:13px;
+    background:rgba(255,255,255,0.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+
+  .cat-info{
+    flex:1;
+  }
+
+  .cat-name{
+    font-family:'Fredoka',sans-serif;
+    font-size:20px;
+    font-weight:600;
+    color:#fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+
+  .cat-count{
+    font-size:13.5px;
+    color:rgba(255,255,255,0.92);
+    font-weight:700;
+    margin-top:3px;
+  }
+
+  .chevron{
+    font-size:14px;
+    color:rgba(255,255,255,0.8);
+    transition:transform .25s ease;
+    flex-shrink:0;
+  }
+
+  .category.collapsed .chevron{ transform:rotate(-90deg); }
+
+  .items-wrap{
+    background:#fff;
+    max-height:3000px;
+    overflow:hidden;
+    transition:max-height .35s ease;
+  }
+  .category.collapsed .items-wrap{
+    max-height:0;
+  }
+
+  .item-wrap{
+    position:relative;
+    overflow:hidden;
+    border-top:1px solid #f0f4f9;
+  }
+
+  .item-delete-bg{
+    position:absolute;
+    top:0; right:0; bottom:0;
+    width:70px;
+    background:#e0433f;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+  }
+
+  .item{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 18px;
+    cursor:pointer;
+    background:#fff;
+    position:relative;
+    transition: opacity .35s ease, background .15s ease;
+    touch-action: pan-y;
+  }
+  .item.dragging{ transition:none; }
+
+  .item:active{ background: var(--accent-tint); }
+
+  .item.moving{
+    opacity:0.35;
+  }
+
+  .checkbox{
+    width:27px;
+    height:27px;
+    border-radius:9px;
+    border:2.5px solid #cdd9e6;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: all .15s ease;
+    background:#fff;
+  }
+
+  .checkbox.checked{
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .checkbox svg{
+    width:15px;
+    height:15px;
+    opacity:0;
+    transform:scale(.5);
+    transition: all .15s ease;
+  }
+  .checkbox.checked svg{
+    opacity:1;
+    transform:scale(1);
+  }
+
+  .item-label{
+    font-size:16.5px;
+    line-height:1.4;
+    color:var(--ink);
+    transition:color .15s;
+  }
+
+  .item.done .item-label{
+    color:#aab8c8;
+    text-decoration:line-through;
+    text-decoration-color:#cbd7e4;
+  }
+
+  .item.done{
+    background:#fafcfe;
+  }
+
+  .item-note{
+    font-size:11px;
+    color:#9aacc0;
+    font-weight:400;
+    margin-top:2px;
+  }
+
+  .item-name-row{
+    display:flex;
+    align-items:center;
+    gap:2px;
+    flex-wrap:nowrap;
+  }
+
+  .item-name-text{
+    flex:1;
+    min-width:0;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .special-badge{
+    display:inline-block;
+    background: #e0433f;
+    color:#fff;
+    font-size:10px;
+    font-weight:800;
+    padding:1px 7px;
+    border-radius:10px;
+    margin-left:6px;
+    vertical-align:middle;
+    letter-spacing:0.3px;
+    white-space:nowrap;
+  }
+
+  .edit-item-btn{
+    background:none;
+    border:none;
+    color:#c3cedb;
+    font-size:12px;
+    cursor:pointer;
+    padding:2px 3px;
+    flex-shrink:0;
+    line-height:1;
+  }
+
+  .done-divider{
+    padding:8px 18px;
+    font-size:11px;
+    font-weight:700;
+    color:#b7c3d3;
+    letter-spacing:0.4px;
+    text-transform:uppercase;
+    background:#fafcfe;
+    border-top:1px solid #f0f4f9;
+  }
+
+  footer{
+    text-align:center;
+    padding:20px;
+    font-size:12.5px;
+    color:#9aacc0;
+  }
+
+  .celebrate{
+    text-align:center;
+    padding:18px 16px 4px;
+    font-family:'Fredoka',sans-serif;
+    font-size:15px;
+    color:#2f6fb0;
+    opacity:0;
+    max-height:0;
+    overflow:hidden;
+    transition:all .4s ease;
+  }
+  .celebrate.show{
+    opacity:1;
+    max-height:60px;
+    padding-top:18px;
+  }
+
+  .item-name-input{
+    font-family:'Nunito',sans-serif;
+    font-size:16.5px;
+    color:var(--ink);
+    border:1px solid #cfe0f5;
+    border-radius:7px;
+    padding:4px 8px;
+    width:100%;
+    background:#fff;
+  }
+
+  .add-item-row{
+    padding:10px 18px 14px;
+    border-top:1px solid #f0f4f9;
+  }
+  .add-item-btn{
+    background:none;
+    border:1.5px dashed #d3ddea;
+    color:#93a3b8;
+    font-family:'Nunito',sans-serif;
+    font-size:13.5px;
+    font-weight:700;
+    padding:8px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    width:100%;
+    transition: all .15s;
+  }
+  .add-item-btn:hover{ background:#f5f8fc; }
+
+  .setup-banner{
+    margin:16px;
+    padding:16px;
+    background:#fff8e0;
+    border:1px solid #f0dfa0;
+    border-radius:14px;
+    font-size:13px;
+    line-height:1.5;
+    color:#8a7233;
+    max-width:560px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .setup-banner code{
+    background:#f2e8c8;
+    padding:1px 5px;
+    border-radius:5px;
+    font-size:12px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .chick{ animation:none; }
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="title-row">
+    <span class="chick">🐣</span>
+    <div>
+      <h1>Собираем вещи в поездку</h1>
+      <div class="subtitle" id="ageSubtitle">Саша, 8 месяцев</div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-label">
+      <span id="progressText">0 из 0 собрано</span>
+      <button class="reset-btn" id="resetBtn">Сбросить всё</button>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar"><span class="status-dot" id="statusDot"></span><span id="statusText">Подключаюсь…</span></div>
+
+<main id="mainList"><div class="loading">Загружаю список…</div></main>
+
+<div class="celebrate" id="celebrate">🐥 Всё собрано — можно ехать!</div>
+
+<footer>Нажимайте на пункт, чтобы отметить. Видно у всех, у кого открыта эта страница.</footer>
+
+<script>
+/* Общее хранилище настроено — Bin ID и Master Key уже вписаны выше.
+   Этот файл готов к публикации на Netlify Drop как есть. */
+const JSONBIN_ID = "6a4e1a43da38895dfe3f7f7f";
+const JSONBIN_KEY = "$2a$10$LG.lMhJ8LNvVsedcBbUCTui.TPK/a7Wez4dCZGXwGbIyzABYktu7q";
+const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_ID}`;
+const CONFIGURED = true;
+
+const DATA = [
+  {
+    id: "feeding",
+    name: "Кормление",
+    icon: "🍼",
+    accent: "#2f6fe0",
+    bg: "linear-gradient(135deg,#3f7fe8,#5a95f0)",
+    tint: "#e8f0fe",
+    items: [
+      { t: "Тарелка и ложка" },
+      { t: "Фартук" },
+      { t: "Слюнявчики, поильник" },
+      { t: "Творожок и фруктовое пюре", note: "на полдник" },
+      { t: "Овощное и мясное пюре", note: "на обед" },
+      { t: "Каша", note: "на ужин" },
+      { t: "Бутылочки" },
+      { t: "Термос" },
+      { t: "Смесь Nutrilon Комфорт 2 (6-12 мес)" },
+      { t: "Нагреватель для бутылочек", special: true },
+      { t: "Ёршик для мытья посуды" },
+      { t: "Средство для мытья посуды" },
+    ]
+  },
+  {
+    id: "sleep",
+    name: "Сон и комфорт",
+    icon: "🌙",
+    accent: "#5a5fd8",
+    bg: "linear-gradient(135deg,#6a6fe0,#8a7ff0)",
+    tint: "#eeeefc",
+    items: [
+      { t: "Дракоша — любимая игрушка", special: true },
+      { t: "Соска" },
+      { t: "Лёгкое одеяло" },
+      { t: "Пелёнка", note: "2 шт" },
+      { t: "Плед" },
+    ]
+  },
+  {
+    id: "toys",
+    name: "Игрушки",
+    icon: "🧸",
+    accent: "#12aec7",
+    bg: "linear-gradient(135deg,#1fbfd6,#3fd4e6)",
+    tint: "#e3f8fb",
+    items: [
+      { t: "Айпад" },
+      { t: "Зарядка для айпада" },
+      { t: "Игрушки" },
+    ]
+  },
+  {
+    id: "clothes",
+    name: "Одежда",
+    icon: "👕",
+    accent: "#1a9e94",
+    bg: "linear-gradient(135deg,#22b0a6,#3fc9bc)",
+    tint: "#e3f7f5",
+    items: [
+      { t: "Боди / футболка с коротким рукавом", note: "5 шт" },
+      { t: "Шорты", note: "5 шт" },
+      { t: "Носочки" },
+      { t: "Слюнявчики" },
+      { t: "Тёплая кофта / комбинезон (если прохладно)" },
+      { t: "Джинсовая куртка" },
+      { t: "Шапочка по погоде" },
+      { t: "Кепка" },
+      { t: "Кроссовки" },
+      { t: "Пижама", note: "5 шт" },
+      { t: "Купальный костюм", note: "2 шт" },
+      { t: "Пляжное полотенце" },
+    ]
+  },
+  {
+    id: "hygiene",
+    name: "Гигиена и уход",
+    icon: "🧴",
+    accent: "#3a6fd0",
+    bg: "linear-gradient(135deg,#4a7fe0,#6a9cee)",
+    tint: "#e9f0fc",
+    items: [
+      { t: "Подгузники", note: "с запасом на пару дней больше" },
+      { t: "Влажные салфетки" },
+      { t: "Крем под подгузник" },
+      { t: "Крем для тела" },
+      { t: "Детский крем от солнца" },
+      { t: "Ватные диски / палочки с ограничителем" },
+      { t: "Полотенце" },
+      { t: "Витамин Д" },
+      { t: "Гель для душа" },
+      { t: "Маникюрные ножницы" },
+    ]
+  },
+  {
+    id: "gear",
+    name: "Прогулки и транспорт",
+    icon: "🚼",
+    accent: "#1a5fb0",
+    bg: "linear-gradient(135deg,#2569c0,#3f85d8)",
+    tint: "#e4edfa",
+    items: [
+      { t: "Коляска", special: true },
+      { t: "Дождевик на коляску" },
+      { t: "Москитная сетка на коляску" },
+      { t: "Наушники в самолёт" },
+      { t: "Мини-насос" },
+      { t: "Надувная подушка в самолёт" },
+      { t: "Гамак в самолёт" },
+      { t: "Круг надувной" },
+      { t: "Надувной матрас в самолёт" },
+    ]
+  },
+  {
+    id: "meds",
+    name: "Аптечка",
+    icon: "💊",
+    accent: "#2f8fd6",
+    bg: "linear-gradient(135deg,#3f9fe0,#5fb8ec)",
+    tint: "#e6f4fc",
+    items: [
+      { t: "Жаропонижающее (свечи / сироп по возрасту)" },
+      { t: "Термометр" },
+      { t: "Средство от колик (если пользуетесь)" },
+      { t: "Антисептик, пластыри" },
+      { t: "Список: карта / страховой полис, если едете" },
+    ]
+  },
+];
+
+let checked = {};
+let collapsed = {};
+let itemNames = {};
+let customItems = {};   // { catId: [ {id, t} ] } — вещи, добавленные пользователем
+let removedItems = {};  // { "catId:idx": true } — базовые вещи, помеченные удалёнными
+let saveTimer = null;
+
+function setStatus(mode, text){
+  const dot = document.getElementById("statusDot");
+  const label = document.getElementById("statusText");
+  dot.className = "status-dot" + (mode ? " " + mode : "");
+  label.textContent = text;
+}
+
+async function loadRemote(){
+  const res = await fetch(JSONBIN_URL + "/latest", { headers: { "X-Master-Key": JSONBIN_KEY } });
+  if(!res.ok) throw new Error("load failed");
+  const data = await res.json();
+  return data.record || {};
+}
+
+async function saveRemote(record){
+  const res = await fetch(JSONBIN_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "X-Master-Key": JSONBIN_KEY },
+    body: JSON.stringify(record)
+  });
+  if(!res.ok) throw new Error("save failed");
+}
+
+function scheduleSave(){
+  if(!CONFIGURED) return;
+  setStatus("syncing", "Сохраняю…");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try{
+      await saveRemote({ checked, collapsed, itemNames, customItems, removedItems });
+      setStatus("online", "Синхронизировано");
+    }catch(e){
+      setStatus("", "Ошибка сохранения — проверьте интернет");
+    }
+  }, 400);
+}
+
+/* ===================== ВОЗРАСТ (считается от даты рождения) ===================== */
+const BIRTH_DATE = new Date(2025, 10, 2); // 2 ноября 2025 (месяцы с 0)
+
+function pluralize(n, one, few, many){
+  const mod10 = n % 10, mod100 = n % 100;
+  if(mod10 === 1 && mod100 !== 11) return one;
+  if([2,3,4].includes(mod10) && ![12,13,14].includes(mod100)) return few;
+  return many;
+}
+
+function calcAge(){
+  const now = new Date();
+  const nowMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const birthMidnight = new Date(BIRTH_DATE.getFullYear(), BIRTH_DATE.getMonth(), BIRTH_DATE.getDate());
+
+  let months = (nowMidnight.getFullYear() - birthMidnight.getFullYear()) * 12 + (nowMidnight.getMonth() - birthMidnight.getMonth());
+  let anchor = new Date(birthMidnight);
+  anchor.setMonth(anchor.getMonth() + months);
+  if(anchor > nowMidnight){
+    months -= 1;
+    anchor = new Date(birthMidnight);
+    anchor.setMonth(anchor.getMonth() + months);
+  }
+  const days = Math.round((nowMidnight - anchor) / (1000 * 60 * 60 * 24));
+
+  const monthsWord = pluralize(months, "месяц", "месяца", "месяцев");
+  const daysWord = pluralize(days, "день", "дня", "дней");
+
+  if(days === 0){
+    return `Саша, 02.11.2025 · ${months} ${monthsWord}`;
+  }
+  return `Саша, 02.11.2025 · ${months} ${monthsWord} ${days} ${daysWord}`;
+}
+
+function updateAgeDisplay(){
+  const el = document.getElementById("ageSubtitle");
+  if(el) el.textContent = calcAge();
+}
+
+function itemKey(catId, idx){ return catId + ":" + idx; }
+
+function render(){
+  const main = document.getElementById("mainList");
+  main.innerHTML = "";
+
+  let totalItems = 0, totalChecked = 0;
+
+  DATA.forEach(cat => {
+    // базовые пункты категории (с их устойчивым индексом), за вычетом удалённых
+    const baseEntries = cat.items
+      .map((item, i) => ({ item, i, kind: "base" }))
+      .filter(entry => !removedItems[itemKey(cat.id, entry.i)]);
+
+    // пользовательские добавленные пункты
+    const customList = customItems[cat.id] || [];
+    const customEntries = customList.map(ci => ({ item: { t: ci.t }, i: ci.id, kind: "custom" }));
+
+    const allEntries = [...baseEntries, ...customEntries];
+
+    const withIdx = allEntries.map(entry => {
+      const nKey = entry.kind === "base" ? itemKey(cat.id, entry.i) : `${cat.id}:custom:${entry.i}`;
+      return { ...entry, nKey, done: !!checked[nKey] };
+    });
+
+    totalItems += withIdx.length;
+    const catChecked = withIdx.filter(x => x.done).length;
+    totalChecked += catChecked;
+
+    const pending = withIdx.filter(x => !x.done);
+    const done = withIdx.filter(x => x.done);
+
+    const catEl = document.createElement("div");
+    catEl.className = "category" + (collapsed[cat.id] ? " collapsed" : "");
+    catEl.style.setProperty("--accent", cat.accent);
+    catEl.style.setProperty("--accent-bg", cat.bg);
+    catEl.style.setProperty("--accent-tint", cat.tint);
+
+    function renderItem(x){
+      const nKey = x.nKey;
+      const displayName = itemNames[nKey] || x.item.t;
+      const originalNote = x.item.note ? `<div class="item-note">${x.item.note}</div>` : '';
+      return `
+      <div class="item-wrap" data-item-wrap="${nKey}">
+        <div class="item-delete-bg">🗑️</div>
+        <div class="item ${x.done ? "done" : ""}" data-item="${nKey}">
+          <div class="checkbox ${x.done ? "checked" : ""}" data-checkbox="${nKey}">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="item-label" style="flex:1">
+            <div class="item-name-row">
+              <div data-text-part="${nKey}" class="item-name-text">${displayName}${x.item.special ? '<span class="special-badge">важное</span>' : ''}</div>
+              <button class="edit-item-btn" data-edit-item="${nKey}" title="Изменить название">✏️</button>
+              <button class="edit-item-btn" data-remove-item="${nKey}" data-cat-id="${cat.id}" data-kind="${x.kind}" data-raw-idx="${x.i}" title="Удалить пункт">🗑️</button>
+            </div>
+            ${originalNote}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    catEl.innerHTML = `
+      <div class="category-header" data-cat="${cat.id}">
+        <div class="cat-icon">${cat.icon}</div>
+        <div class="cat-info">
+          <div class="cat-name">${cat.name}</div>
+          <div class="cat-count">${catChecked} из ${withIdx.length}</div>
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="items-wrap">
+        ${pending.map(renderItem).join("")}
+        ${done.length ? `<div class="done-divider">Собрано (${done.length})</div>` : ""}
+        ${done.map(renderItem).join("")}
+        <div class="add-item-row" data-add-item-cat="${cat.id}">
+          <button class="add-item-btn" data-add-item-btn="${cat.id}">+ добавить вещь</button>
+        </div>
+      </div>
+    `;
+
+    main.appendChild(catEl);
+  });
+
+  document.querySelectorAll(".category-header").forEach(header => {
+    header.addEventListener("click", () => {
+      const id = header.dataset.cat;
+      collapsed[id] = !collapsed[id];
+      render();
+      scheduleSave();
+    });
+  });
+
+  document.querySelectorAll("[data-checkbox]").forEach(cb => {
+    cb.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const key = cb.dataset.checkbox;
+      const item = cb.closest(".item");
+      item.classList.add("moving");
+      checked[key] = !checked[key];
+      scheduleSave();
+      setTimeout(() => render(), 220);
+    });
+  });
+
+  document.querySelectorAll("[data-text-part]").forEach(el => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const key = el.dataset.textPart;
+      const item = el.closest(".item");
+      item.classList.add("moving");
+      checked[key] = !checked[key];
+      scheduleSave();
+      setTimeout(() => render(), 220);
+    });
+  });
+
+  function removeItem(key, catId, kind, rawIdx){
+    if(kind === "base"){
+      removedItems[key] = true;
+    } else {
+      customItems[catId] = (customItems[catId] || []).filter(ci => String(ci.id) !== String(rawIdx));
+    }
+    delete checked[key];
+    delete itemNames[key];
+    scheduleSave();
+    render();
+  }
+
+  document.querySelectorAll("[data-remove-item]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const key = btn.dataset.removeItem;
+      const catId = btn.dataset.catId;
+      const kind = btn.dataset.kind;
+      const rawIdx = btn.dataset.rawIdx;
+      if(!confirm("Удалить этот пункт из списка?")) return;
+      removeItem(key, catId, kind, rawIdx);
+    });
+  });
+
+  // Свайп влево для удаления (мобильные устройства)
+  document.querySelectorAll("[data-item-wrap]").forEach(wrap => {
+    const itemEl = wrap.querySelector(".item");
+    let startX = 0, currentX = 0, dragging = false;
+    const THRESHOLD = -70;
+
+    itemEl.addEventListener("touchstart", (e) => {
+      startX = e.touches[0].clientX;
+      dragging = true;
+      itemEl.classList.add("dragging");
+    }, { passive: true });
+
+    itemEl.addEventListener("touchmove", (e) => {
+      if(!dragging) return;
+      currentX = e.touches[0].clientX - startX;
+      if(currentX > 0) currentX = 0;
+      if(currentX < -90) currentX = -90;
+      itemEl.style.transform = `translateX(${currentX}px)`;
+    }, { passive: true });
+
+    itemEl.addEventListener("touchend", () => {
+      if(!dragging) return;
+      dragging = false;
+      itemEl.classList.remove("dragging");
+      if(currentX < THRESHOLD){
+        const removeBtn = wrap.querySelector("[data-remove-item]");
+        itemEl.style.transform = `translateX(-90px)`;
+        setTimeout(() => {
+          removeItem(removeBtn.dataset.removeItem, removeBtn.dataset.catId, removeBtn.dataset.kind, removeBtn.dataset.rawIdx);
+        }, 150);
+      } else {
+        itemEl.style.transform = "";
+      }
+      currentX = 0;
+    });
+  });
+
+  document.querySelectorAll("[data-add-item-btn]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const catId = btn.dataset.addItemBtn;
+      const row = btn.closest(".add-item-row");
+      row.innerHTML = `<input class="item-name-input" id="newItemInput-${catId}" placeholder="Название вещи">`;
+      const input = row.querySelector("input");
+      input.focus();
+      input.addEventListener("click", (ev) => ev.stopPropagation());
+      input.addEventListener("keydown", (ev) => { if(ev.key === "Enter"){ input.blur(); } });
+      input.addEventListener("blur", () => {
+        const val = input.value.trim();
+        if(val){
+          if(!customItems[catId]) customItems[catId] = [];
+          const newId = Date.now();
+          customItems[catId].push({ id: newId, t: val });
+          scheduleSave();
+        }
+        render();
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-edit-item]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const key = btn.dataset.editItem;
+      const wrapper = btn.parentElement;
+      const currentName = wrapper.querySelector("[data-text-part]").textContent.trim();
+      wrapper.innerHTML = `
+        <input class="item-name-input" data-name-input="${key}" value="${currentName.replace(/"/g,'&quot;')}">
+      `;
+      const input = wrapper.querySelector("input");
+      input.focus();
+      input.select();
+      input.addEventListener("click", (ev) => ev.stopPropagation());
+      input.addEventListener("keydown", (ev) => { if(ev.key === "Enter"){ input.blur(); } });
+      input.addEventListener("blur", () => {
+        const val = input.value.trim();
+        if(val){ itemNames[key] = val; }
+        scheduleSave();
+        render();
+      });
+    });
+  });
+
+  const progressFill = document.getElementById("progressFill");
+  const progressText = document.getElementById("progressText");
+  const celebrate = document.getElementById("celebrate");
+  const overallPct = totalItems ? (totalChecked / totalItems) * 100 : 0;
+  progressFill.style.width = overallPct + "%";
+  progressText.textContent = `${totalChecked} из ${totalItems} собрано`;
+
+  if(totalItems > 0 && totalChecked === totalItems){
+    celebrate.classList.add("show");
+  } else {
+    celebrate.classList.remove("show");
+  }
+}
+
+document.getElementById("resetBtn").addEventListener("click", async () => {
+  if(confirm("Сбросить все отметки?")){
+    checked = {};
+    render();
+    scheduleSave();
+  }
+});
+
+function showSetupBanner(){
+  const banner = document.createElement("div");
+  banner.className = "setup-banner";
+  banner.innerHTML = `<strong>Список пока работает только в этом браузере.</strong><br>
+    Чтобы галочки видели вы и партнёр одновременно, откройте файл в текстовом
+    редакторе, найдите строки <code>JSONBIN_ID</code> и <code>JSONBIN_KEY</code>
+    в начале скрипта и впишите свои значения с jsonbin.io. Затем сохраните файл
+    и загрузите заново на Netlify Drop.`;
+  document.body.insertBefore(banner, document.querySelector("footer"));
+}
+
+(async () => {
+  updateAgeDisplay();
+  setInterval(updateAgeDisplay, 60 * 60 * 1000); // обновлять раз в час, вдруг открыта долго
+  if(!CONFIGURED){
+    setStatus("", "Локальный режим (не синхронизировано)");
+    render();
+    showSetupBanner();
+    return;
+  }
+  try{
+    setStatus("syncing", "Загружаю общий список…");
+    const record = await loadRemote();
+    checked = record.checked || {};
+    collapsed = record.collapsed || {};
+    itemNames = record.itemNames || {};
+    customItems = record.customItems || {};
+    removedItems = record.removedItems || {};
+    setStatus("online", "Синхронизировано");
+    render();
+    setInterval(async () => {
+      try{
+        const fresh = await loadRemote();
+        checked = fresh.checked || {};
+        collapsed = fresh.collapsed || {};
+        itemNames = fresh.itemNames || {};
+        customItems = fresh.customItems || {};
+        removedItems = fresh.removedItems || {};
+        render();
+        setStatus("online", "Синхронизировано");
+      }catch(e){
+        setStatus("", "Нет связи");
+      }
+    }, 5000);
+  }catch(e){
+    setStatus("", "Не удалось подключиться");
+    render();
+  }
+})();
+</script>
+
+</body>
+</html>
