@@ -636,6 +636,8 @@ let itemNames = {};
 let customItems = {};   // { catId: [ {id, t} ] } — вещи, добавленные пользователем
 let removedItems = {};  // { "catId:idx": true } — базовые вещи, помеченные удалёнными
 let saveTimer = null;
+let isEditing = false;   // пока открыт редактор — не перерисовываем список
+let pendingSave = false; // есть несохранённые изменения — не затираем их данными с сервера
 
 function setStatus(mode, text){
   const dot = document.getElementById("statusDot");
@@ -663,12 +665,15 @@ async function saveRemote(record){
 function scheduleSave(){
   if(!CONFIGURED) return;
   setStatus("syncing", "Сохраняю…");
+  pendingSave = true;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     try{
       await saveRemote({ checked, collapsed, itemNames, customItems, removedItems });
+      pendingSave = false;
       setStatus("online", "Синхронизировано");
     }catch(e){
+      pendingSave = false;
       setStatus("", "Ошибка сохранения — проверьте интернет");
     }
   }, 400);
@@ -716,6 +721,7 @@ function updateAgeDisplay(){
 function itemKey(catId, idx){ return catId + ":" + idx; }
 
 function render(){
+  isEditing = false;
   const main = document.getElementById("mainList");
   main.innerHTML = "";
 
@@ -906,6 +912,7 @@ function render(){
       e.stopPropagation();
       const catId = btn.dataset.addItemBtn;
       const row = btn.closest(".add-item-row");
+      isEditing = true;
       row.innerHTML = `<input class="item-name-input" id="newItemInput-${catId}" placeholder="Название вещи">`;
       const input = row.querySelector("input");
       input.focus();
@@ -929,7 +936,9 @@ function render(){
       e.stopPropagation();
       const key = btn.dataset.editItem;
       const wrapper = btn.parentElement;
-      const currentName = wrapper.querySelector("[data-text-part]").textContent.trim();
+      isEditing = true;
+      const nameEl = wrapper.querySelector("[data-text-part]");
+      const currentName = (itemNames[key] || nameEl.firstChild.textContent).trim();
       wrapper.innerHTML = `
         <input class="item-name-input" data-name-input="${key}" value="${currentName.replace(/"/g,'&quot;')}">
         <button class="inline-confirm-btn" data-confirm-name="${key}" title="Сохранить">✓</button>
@@ -1016,8 +1025,10 @@ function showSetupBanner(){
     setStatus("online", "Синхронизировано");
     render();
     setInterval(async () => {
+      if(isEditing || pendingSave) return;
       try{
         const fresh = await loadRemote();
+        if(isEditing || pendingSave) return;
         checked = fresh.checked || {};
         collapsed = fresh.collapsed || {};
         itemNames = fresh.itemNames || {};
