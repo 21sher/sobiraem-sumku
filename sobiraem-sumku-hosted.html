@@ -355,6 +355,21 @@
     color:#9aacc0;
   }
 
+  .restore-btn{
+    display:none;
+    margin:0 auto 6px;
+    background:#fff;
+    border:1.5px solid #2a9d8f;
+    color:#2a9d8f;
+    font-family:'Nunito',sans-serif;
+    font-size:14px;
+    font-weight:800;
+    padding:10px 18px;
+    border-radius:12px;
+    cursor:pointer;
+  }
+  .restore-btn.show{ display:block; }
+
   .celebrate{
     text-align:center;
     padding:18px 16px 4px;
@@ -475,6 +490,7 @@
 
 <div class="celebrate" id="celebrate">🐥 Всё собрано — можно ехать!</div>
 
+<footer style="padding-bottom:0"><button class="restore-btn" id="restoreBtn">↩︎ Вернуть удалённые пункты</button></footer>
 <footer>Нажимайте на пункт, чтобы отметить. Видно у всех, у кого открыта эта страница.</footer>
 
 <script>
@@ -497,9 +513,9 @@ const DATA = [
       { t: "Тарелка и ложка" },
       { t: "Фартук" },
       { t: "Слюнявчики, поильник" },
-      { t: "Творожок и фруктовое пюре", note: "на полдник" },
+      { t: "Творожок и фруктовое пюре", note: "на завтрак" },
       { t: "Овощное и мясное пюре", note: "на обед" },
-      { t: "Каша", note: "на ужин" },
+      { t: "Каша", note: "на полдник" },
       { t: "Бутылочки" },
       { t: "Термос" },
       { t: "Смесь Nutrilon Комфорт 2 (6-12 мес)" },
@@ -779,6 +795,17 @@ function render(){
 
     main.appendChild(catEl);
   });
+
+  const restoreBtn = document.getElementById("restoreBtn");
+  const removedCount = Object.keys(removedItems).filter(k => removedItems[k]).length;
+  restoreBtn.classList.toggle("show", removedCount > 0);
+  restoreBtn.textContent = `↩︎ Вернуть удалённые пункты (${removedCount})`;
+  restoreBtn.onclick = () => {
+    if(!confirm(`Вернуть удалённые пункты (${removedCount}) на место?`)) return;
+    removedItems = {};
+    scheduleSave();
+    render();
+  };
 
   document.querySelectorAll(".category-header").forEach(header => {
     header.addEventListener("click", () => {
